@@ -1,0 +1,7 @@
+/teacher.pt
+/ct144_*
+/vesuvius/
+/.venv/
+__pycache__/
+*.pyc
+.env
