@@ -1,0 +1,12 @@
+2.16.0+cpu 2.5.4
+CT 8367cc7c5abae51c993aedfd023bc4cbec09fdff93c202afc4b0825dcac0b5de (128, 256, 256) 43.28599226474762
+model 128 4
+PASS (0, 0, 0, 125, 125, 125) 209c2d06b61cd0513abb1afba163239725151c366bf9a977a60f45ec2e9b5a9e 6.8620415e-10 0.50750154 1953125
+vesuvius.ink_detection.stos.infer median MiB and ms [31.66563511 36.79889999]
+vesuvius.ink_detection.stos.fast median MiB and ms [9.57489014e-04 1.02512000e+01]
+PASS (0, 128, 128, 125, 253, 253) e79503d87563b2eb3137fa409c7001aad90db7b67f045f2e95dc0fd7fc600330 4.2483545e-18 0.99405897 1953125
+vesuvius.ink_detection.stos.infer median MiB and ms [31.66563511 40.00909999]
+vesuvius.ink_detection.stos.fast median MiB and ms [9.57489014e-04 9.83420000e+00]
+PASS (0, 0, 0, 125, 245, 245) 324db5c8487bc3d86d09f617f4b54fc01a9f330c3c8625e4ce9759f201bddb37 5.1295083e-15 0.9876201 7503125
+vesuvius.ink_detection.stos.infer median MiB and ms [121.64480686 164.00210001]
+vesuvius.ink_detection.stos.fast median MiB and ms [1.64413452e-03 4.77373000e+01]
