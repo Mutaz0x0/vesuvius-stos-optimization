@@ -1,0 +1,56 @@
+--- a/vesuvius/src/vesuvius/ink_detection/stos/infer.py
++++ b/vesuvius/src/vesuvius/ink_detection/stos/infer.py
+@@ -203,11 +203,28 @@
+                 )
+                 weight_DHW[oz0 - cz0 : oz1 - cz0, oy0 - cy0 : oy1 - cy0, ox0 - cx0 : ox1 - cx0] += w
+ 
+-    prob_DHW = np.zeros(shape_3, dtype=np.float32)
+-    seen = weight_DHW > 0
+-    logits_seen = np.clip(total_DHW[seen] / weight_DHW[seen], -40.0, 40.0)
+-    prob_DHW[seen] = 1.0 / (1.0 + np.exp(-logits_seen))
+-    return prob_DHW
++    # The accumulators are private, contiguous float32 arrays. Reuse the
++    # numerator for probabilities and bound temporary storage per block.
++    total = total_DHW.reshape(-1)
++    weight = weight_DHW.reshape(-1)
++    block_size = 1 << 20
++    for offset in range(0, total.size, block_size):
++        values = total[offset : offset + block_size]
++        weights = weight[offset : offset + block_size]
++        # Fully covered blocks need neither gathers nor a scatter.
++        if weights.min() > 0:
++            np.divide(values, weights, out=values)
++            np.clip(values, -40.0, 40.0, out=values)
++            np.negative(values, out=values)
++            np.exp(values, out=values)
++            np.add(values, 1.0, out=values)
++            np.divide(1.0, values, out=values)
++            continue
++        seen = weights > 0
++        logits_seen = np.clip(values[seen] / weights[seen], -40.0, 40.0)
++        values.fill(0)
++        values[seen] = 1.0 / (1.0 + np.exp(-logits_seen))
++    return total_DHW
+ 
+ 
+ def infer_surface(
+@@ -420,7 +437,6 @@
+             use_autocast=use_autocast,
+             output_stride=args.output_stride,
+         )
+-        out_u8_DHW = np.rint(np.clip(prob_DHW, 0.0, 1.0) * 255.0).astype(np.uint8)
+         if args.out.suffix == ".npz":
+             args.out.parent.mkdir(parents=True, exist_ok=True)
+             np.savez_compressed(
+@@ -430,6 +446,11 @@
+                 output_stride=np.int64(args.output_stride),
+             )
+         else:
++            # NPZ stores float probabilities directly. Only quantize for Zarr.
++            np.clip(prob_DHW, 0.0, 1.0, out=prob_DHW)
++            np.multiply(prob_DHW, 255.0, out=prob_DHW)
++            np.rint(prob_DHW, out=prob_DHW)
++            out_u8_DHW = prob_DHW.astype(np.uint8)
+             write_ome_zarr(args.out, out_u8_DHW, overwrite=args.overwrite)
+         return
+ 
